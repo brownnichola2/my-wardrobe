@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ee"><title>My Wardrobe | Version 25</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ee"><title>My Wardrobe | Version 26</title>
 <style>
 :root{--bg:#f6f3ee;--paper:#fffefa;--ink:#292722;--muted:#817b71;--line:#e7e0d6;--accent:#9b8065;--soft:#eee8df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{max-width:760px;margin:auto;padding:27px 20px 18px}.eyebrow{font-size:10px;letter-spacing:2.2px;font-weight:700;color:var(--accent)}h1{font:400 36px Georgia,serif;margin:9px 0 4px}header p{font-size:13px;color:var(--muted);margin:0}main{max-width:760px;margin:auto;padding:0 15px 100px}.tabs{display:flex;gap:8px;overflow:auto;padding:0 0 14px}.tab{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:25px;padding:10px 15px;white-space:nowrap}.tab.active{background:var(--ink);color:white;border-color:var(--ink)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px}.panel h2{font:400 23px Georgia,serif;margin:0 0 7px}.muted{font-size:13px;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.stat{background:var(--soft);border-radius:13px;padding:12px;border:0;text-align:left;width:100%;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s,background .15s}.stat:active{transform:scale(.97)}.stat:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.stat strong{font:25px Georgia,serif;display:block}.stat span{font-size:9px;letter-spacing:.7px;color:var(--muted)}.btn{border:0;border-radius:25px;background:var(--ink);color:white;padding:12px 17px;font-weight:600}.btn.secondary{background:var(--soft);color:var(--ink)}.btn.small{padding:8px 12px;font-size:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:white}.item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--soft)}.item-info{padding:9px}.item-info strong{font-size:13px;display:block}.item-info small{font-size:11px;color:var(--muted);display:block;margin-top:3px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{min-width:0}.item-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.item-actions button{border:0;background:none;color:var(--accent);padding:0;font-size:12px;font-weight:600}.item-actions .remove{color:#94685b}.empty{border:1px dashed var(--line);border-radius:13px;text-align:center;padding:27px 14px;color:var(--muted);font-size:13px;line-height:1.5}.note{background:#f1ece4;border-radius:12px;padding:12px;color:#6f675c;font-size:12px;line-height:1.5;margin-top:14px}.brand-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}.brand{border:1px solid var(--line);border-radius:12px;padding:13px;background:white;text-align:left;width:100%;cursor:pointer}.brand strong{display:block;font:19px Georgia,serif}.brand small{color:var(--muted)}.outfit{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}footer{position:fixed;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:flex-start;gap:2px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}footer::-webkit-scrollbar{display:none}footer button{flex:0 0 68px;min-width:68px;max-width:none;border:0;background:none;color:var(--muted);padding:8px 3px;font-size:11px;white-space:normal;line-height:1.25}footer button.active{color:var(--ink);font-weight:700}.tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}@media(min-width:580px){.grid,.outfit{grid-template-columns:repeat(3,1fr)}}
 
@@ -359,82 +359,124 @@ if(page==="stylist"){
  const bottoms=["Jeans","Track pants","Leggings","Trousers","Skirts"];
  const profile=readStyleProfile();
  const savedStyle=profile.preferredStyles||"Comfortable";
- c.innerHTML=`<section class="panel"><h2>Your personal stylist</h2><p class="muted">Outfit ideas now take your saved style profile, favourite colours, colours to avoid, the occasion and the weather into account.</p>
+ c.innerHTML=`<section class="panel"><h2>Your personal stylist</h2><p class="muted">Create outfits from your own wardrobe. Your stylist checks colour harmony, patterns, saved preferences and the occasion.</p>
  <label>What would you like to wear?</label><select id="bottom"><option value="any">Surprise me</option>${bottoms.map(v=>`<option>${v}</option>`).join("")}</select>
  <label>Occasion</label><select id="occasion"><option>Everyday casual</option><option>Shopping or errands</option><option>Going out</option><option>Work</option><option>Relaxing at home</option></select>
  <label>Styling direction</label><select id="style">${["Comfortable","Smart casual","Relaxed","Dressy","Sporty","Classic"].map(v=>`<option ${v===savedStyle?"selected":""}>${v}</option>`).join("")}</select>
- <label>Weather today</label><select id="weather"><option value="any">No weather preference</option><option value="warm">Warm / sunny</option><option value="mild">Mild / changeable</option><option value="cold">Cold</option><option value="wet">Rainy / wet</option></select>
- <div class="note">Your saved colour preferences are used automatically. You can update them any time in My style profile.</div>
- <div class="actions"><button class="btn" id="make">Create my outfit</button></div><div id="result"></div></section><section class="panel"><h2>Favourite outfits</h2><p class="muted">Keep combinations you love so you can wear them again.</p><div id="savedOutfits"></div></section>`;
+ <label>Weather</label><select id="weather"><option value="any">No weather preference</option><option value="warm">Warm / sunny</option><option value="mild">Mild / changeable</option><option value="cold">Cold</option><option value="wet">Rainy / wet</option></select>
+ <div class="note">Your saved colour preferences and colours to avoid are applied automatically.</div><div class="actions"><button class="btn" id="make">Create my outfit</button></div><div id="result"></div></section><section class="panel"><h2>Favourite outfits</h2><p class="muted">Keep combinations you love so you can wear them again.</p><div id="savedOutfits"></div></section>`;
  $("make").onclick=()=>{
   const b=$("bottom").value,occasion=$("occasion").value,style=$("style").value,weather=$("weather").value;
-  if(!items.length){$("result").innerHTML=`<div class="empty" style="margin-top:15px">Add some clothes and shoes to your wardrobe first, then your stylist can build outfits from them.</div>`;return}
+  if(!items.length){$("result").innerHTML=`<div class="empty" style="margin-top:15px">Add clothes to your wardrobe first, then your stylist can build outfits from them.</div>`;return}
   const recentIds=new Set(readHistory().slice(0,3).flatMap(h=>h.itemIds||[]));
-  const splitWords=v=>(v||"").toLowerCase().split(/[,;]+/).map(s=>s.trim()).filter(Boolean);
-  const preferred=splitWords(profile.preferredColours),avoided=splitWords(profile.avoidColours);
+  const terms=v=>(v||"").toLowerCase().split(/[,;]+/).map(t=>t.trim()).filter(Boolean);
+  const preferred=terms(profile.preferredColours),avoided=terms(profile.avoidColours);
   const colourText=x=>[x.colour,x.secondaryColour].filter(Boolean).join(" ").toLowerCase();
-  const matches=(text,terms)=>terms.some(term=>text.includes(term));
-  const seasonText=x=>(x.season||"").toLowerCase();
-  const seasonFit=x=>{
-   const s=seasonText(x);
-   if(!s||s==="all seasons"||s==="all"||s==="all year")return 1;
-   if(weather==="cold"||weather==="wet")return /winter|autumn|all/.test(s)?1.5:/summer/.test(s)?-1:0;
-   if(weather==="warm")return /summer|spring|all/.test(s)?1.5:/winter/.test(s)?-1:0;
-   if(weather==="mild")return /spring|autumn|all/.test(s)?1.2:0;
+  const hasTerm=(value,list)=>list.some(t=>value.includes(t));
+  const colourFamily=value=>{
+   const v=(value||"").toLowerCase();
+   if(/black|charcoal/.test(v))return "black";
+   if(/white|ivory/.test(v))return "white";
+   if(/cream|beige|taupe|stone|sand/.test(v))return "neutral";
+   if(/grey|gray|silver/.test(v))return "grey";
+   if(/navy|blue|denim|teal/.test(v))return "blue";
+   if(/pink|rose|blush|coral/.test(v))return "pink";
+   if(/red|burgundy|wine/.test(v))return "red";
+   if(/orange|rust|terracotta/.test(v))return "orange";
+   if(/yellow|mustard|gold/.test(v))return "yellow";
+   if(/green|olive|khaki|sage/.test(v))return "green";
+   if(/purple|lilac|lavender|plum/.test(v))return "purple";
+   if(/brown|tan|camel|chocolate/.test(v))return "brown";
+   return "unknown";
+  };
+  const isNeutral=f=>["black","white","neutral","grey","brown"].includes(f);
+  const harmony=(a,b)=>{
+   const fa=colourFamily(a),fb=colourFamily(b);
+   if(fa==="unknown"||fb==="unknown"||fa===fb)return 3;
+   if(isNeutral(fa)||isNeutral(fb))return 3;
+   const pairs=[["blue","orange"],["pink","green"],["red","green"],["purple","yellow"]];
+   if(pairs.some(pair=>pair.includes(fa)&&pair.includes(fb)))return 1.5;
+   if(["blue","pink","purple","red"].includes(fa)&&["blue","pink","purple","red"].includes(fb))return 2;
+   if(["green","yellow","orange","brown"].includes(fa)&&["green","yellow","orange","brown"].includes(fb))return 2;
    return 0;
   };
-  const score=x=>{
-   const colour=colourText(x),isAvoided=matches(colour,avoided),isLoved=matches(colour,preferred);
-   let n=(Number(x.favourite)?2:0)+(isLoved?4:0)+seasonFit(x);
-   if(recentIds.has(x.id))n-=3;
-   if(isAvoided)n-=9;
-   if((occasion==="Going out"||style==="Dressy")&&x.category==="Dresses")n+=4;
-   if((occasion==="Work"||style==="Smart casual"||style==="Classic")&&["Trousers","Skirts","Jumpers","Shoes"].includes(x.category))n+=1;
-   if((occasion==="Relaxing at home"||style==="Comfortable"||style==="Relaxed")&&["Leggings","Track pants","Jeans","Tops"].includes(x.category))n+=1;
-   if(style==="Sporty"&&["Track pants","Leggings","Trainers"].includes(x.category))n+=2;
-   return n+Math.random()*0.35;
+  const colours=x=>[x.colour,x.secondaryColour].filter(Boolean);
+  const seasonalScore=x=>{
+   const s=(x.season||"").toLowerCase();
+   if(!s||/all|any/.test(s))return 1;
+   if(weather==="cold"||weather==="wet")return /winter|autumn/.test(s)?2:/summer/.test(s)?-2:0;
+   if(weather==="warm")return /summer|spring/.test(s)?2:/winter/.test(s)?-2:0;
+   if(weather==="mild")return /spring|autumn/.test(s)?1.5:0;
+   return 0;
   };
-  const choose=(list,limitRecent=true)=>{
+  const occasionScore=x=>{
+   const cat=x.category;
+   if((occasion==="Going out"||style==="Dressy")&&["Dresses","Skirts","Trousers","Shoes","Accessories"].includes(cat))return 2;
+   if((occasion==="Work"||style==="Smart casual"||style==="Classic")&&["Trousers","Skirts","Jumpers","Coats & jackets","Shoes"].includes(cat))return 1.5;
+   if((occasion==="Relaxing at home"||style==="Comfortable"||style==="Relaxed")&&["Leggings","Track pants","Jeans","Tops","Jumpers"].includes(cat))return 1.5;
+   if(style==="Sporty"&&["Track pants","Leggings","Tops","Shoes"].includes(cat))return 2;
+   return 0;
+  };
+  const scoreItem=(x,chosen)=>{
+   const text=colourText(x),avoid=hasTerm(text,avoided),love=hasTerm(text,preferred);
+   let score=(Number(x.favourite)?1.5:0)+(love?4:0)+seasonalScore(x)+occasionScore(x);
+   if(recentIds.has(x.id))score-=2.5;
+   if(avoid)score-=20;
+   const pattern=(x.pattern||"").toLowerCase();
+   if(pattern&&pattern!=="plain"&&chosen.some(y=>y.pattern&&y.pattern.toLowerCase()!=="plain"))score-=2;
+   if(chosen.length){
+    const pairScores=chosen.flatMap(y=>colours(x).flatMap(a=>colours(y).map(z=>harmony(a,z))));
+    if(pairScores.length)score+=pairScores.reduce((sum,v)=>sum+v,0)/pairScores.length;
+   }
+   return score+Math.random()*0.2;
+  };
+  const choose=(list,chosen=[])=>{
    if(!list.length)return null;
-   let candidates=list.slice();
-   if(limitRecent){const fresh=candidates.filter(x=>!recentIds.has(x.id));if(fresh.length)candidates=fresh;}
-   const ranked=candidates.map(x=>({item:x,value:score(x)})).sort((a,b)=>b.value-a.value);
-   const best=ranked[0].value;
-   return ranked.filter(x=>x.value>=best-2).map(x=>x.item)[Math.floor(Math.random()*ranked.filter(x=>x.value>=best-2).length)];
+   let candidates=list.filter(x=>!chosen.some(y=>y.id===x.id));
+   const safe=candidates.filter(x=>!hasTerm(colourText(x),avoided));
+   if(safe.length)candidates=safe;
+   const fresh=candidates.filter(x=>!recentIds.has(x.id));
+   if(fresh.length)candidates=fresh;
+   if(!candidates.length)return null;
+   const ranked=candidates.map(item=>({item,score:scoreItem(item,chosen)})).sort((a,b)=>b.score-a.score);
+   const best=ranked[0].score,shortlist=ranked.filter(x=>x.score>=best-1.5);
+   return shortlist[Math.floor(Math.random()*shortlist.length)].item;
   };
   const pool=items.filter(x=>x.category!=="Accessories"&&x.category!=="Bags");
-  const available=cat=>items.filter(x=>x.category===cat);
-  const bottomPool=pool.filter(x=>bottoms.includes(x.category)&&(b==="any"||x.category===b));
-  const dresses=pool.filter(x=>x.category==="Dresses");
-  const topPool=pool.filter(x=>["Tops","Jumpers"].includes(x.category));
-  const shoesPool=available("Shoes");
-  const layerPool=pool.filter(x=>["Coats & jackets","Jumpers"].includes(x.category));
-  const accessoryPool=items.filter(x=>["Accessories","Bags"].includes(x.category));
-  const dressPreferred=occasion==="Going out"||style==="Dressy";
-  const dress= dressPreferred ? choose(dresses) : null;
-  let bottom=dress?null:choose(bottomPool);
-  let top=dress?dress:choose(topPool);
-  let shoe=choose(shoesPool);
-  let layer=null;
-  if(weather==="cold"||weather==="wet"||weather==="mild")layer=choose(layerPool);
-  let extra=choose(accessoryPool);
-  const chosen=[bottom,top,layer,shoe,extra].filter((x,i,a)=>x&&a.findIndex(y=>y.id===x.id)===i);
-  const palette=chosen.flatMap(x=>[x.colour,x.secondaryColour]).filter(Boolean).map(x=>x.toLowerCase());
-  const neutral=s=>/black|white|cream|ivory|beige|taupe|grey|charcoal|navy|brown|tan/.test(s);
-  let note="The stylist has balanced your wardrobe pieces and selected a simple combination to make getting dressed easier.";
-  if(palette.length>=2&&palette.every(neutral))note="A lovely neutral combination — these shades should sit comfortably together.";
-  else if(preferred.length&&palette.some(s=>matches(s,preferred)))note="I've brought one of your preferred colours into this outfit.";
-  else if(palette.some(s=>/cream|ivory|beige|taupe/.test(s)))note="Soft neutrals are easy to pair with denim, white, tan or darker accessories.";
-  const weatherNote=weather==="cold"?"Cold-weather pick: I've looked for a warmer layer where one is available.":weather==="wet"?"Rainy-day pick: a practical coat and shoes suitable for wet pavements are worth considering.":weather==="warm"?"Warm-weather pick: lighter pieces are the better starting point.":weather==="mild"?"Changeable-weather pick: a removable layer can be useful.":"";
+  const dressMode=occasion==="Going out"||style==="Dressy";
+  const dress=dressMode?choose(pool.filter(x=>x.category==="Dresses")):null;
+  const chosen=[];
+  if(dress)chosen.push(dress);
+  else{
+   const bottom=choose(pool.filter(x=>bottoms.includes(x.category)&&(b==="any"||x.category===b)));
+   if(bottom)chosen.push(bottom);
+   const top=choose(pool.filter(x=>["Tops","Jumpers"].includes(x.category)),chosen);
+   if(top)chosen.push(top);
+  }
+  const shoe=choose(items.filter(x=>x.category==="Shoes"),chosen);if(shoe)chosen.push(shoe);
+  if(["cold","wet","mild"].includes(weather)){
+   const layer=choose(items.filter(x=>x.category==="Coats & jackets"||x.category==="Jumpers"),chosen);
+   if(layer)chosen.push(layer);
+  }
+  const accessory=choose(items.filter(x=>["Accessories","Bags"].includes(x.category)),chosen);
+  if(accessory)chosen.push(accessory);
+  const palette=chosen.flatMap(colours).filter(Boolean);
+  const families=[...new Set(palette.map(colourFamily))].filter(x=>x!=="unknown");
+  const patternCount=chosen.filter(x=>x.pattern&&!/plain/i.test(x.pattern)).length;
+  let note="I've selected pieces that work together using their recorded colours and your style preferences.";
+  if(families.length<=2)note="A coordinated palette: the outfit keeps to a small number of colour families.";
+  else if(families.length>=4)note="This is a more colourful combination. If it feels too busy, try generating another outfit.";
+  if(patternCount>1)note+=" There is more than one patterned piece, so you may prefer to swap one for a plain item.";
+  const weatherNote=weather==="cold"?"For colder weather, a warm layer is included where available.":weather==="wet"?"For rainy weather, check that your chosen coat and shoes are practical for wet conditions.":weather==="warm"?"For warmer weather, lighter seasonal pieces have been prioritised.":weather==="mild"?"A removable layer is useful for changeable weather.":"";
   const missing=[];
-  if(!dress&&!bottom)missing.push("a bottom");
-  if(!top)missing.push("a top or dress");
-  if(!shoe)missing.push("shoes");
-  const avoidedUsed=chosen.some(x=>matches(colourText(x),avoided));
-  const profileNote=profile.fitPreference&&profile.fitPreference!=="No preference"?"Fit preference: "+profile.fitPreference.toLowerCase()+". ":"";
-  const avoidNote=avoidedUsed?" I couldn't avoid every colour you listed because your wardrobe has limited alternatives in this category.":"";
+  if(!dress&&!chosen.some(x=>bottoms.includes(x.category)))missing.push("a bottom");
+  if(!dress&&!chosen.some(x=>["Tops","Jumpers"].includes(x.category)))missing.push("a top");
+  if(!chosen.some(x=>x.category==="Shoes"))missing.push("shoes");
+  const avoidedUsed=chosen.some(x=>hasTerm(colourText(x),avoided));
+  const profileNote=profile.fitPreference&&profile.fitPreference!=="No preference"?"Your fit preference is "+profile.fitPreference.toLowerCase()+"; check the item descriptions for fit details.":"";
+  const avoidNote=avoidedUsed?"One of your avoid-colours is still present because there were no suitable alternatives in that category.":"";
   const ids=chosen.map(x=>x.id);
-  $("result").innerHTML=chosen.length?`<h2 style="margin-top:20px">Your outfit suggestion</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Stylist notes</strong><br>${safe(note)} ${safe(weatherNote)} ${safe(profileNote)}${safe(avoidNote)}<br><span style="color:#817b71">Occasion: ${safe(occasion)} · Style: ${safe(style)}</span></div>${missing.length?`<p class="muted">To complete more suggestions, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick="logOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})">I've worn this outfit</button><button class="btn secondary" onclick="saveFavouriteOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})">♡ Save favourite</button></div>`:`<div class="empty" style="margin-top:15px">Add a bottom, a top or dress, and shoes to start creating outfits.</div>`;
+  $("result").innerHTML=chosen.length?`<h2 style="margin-top:20px">Your coordinated outfit</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Why these pieces work</strong><br>${safe(note)} ${safe(weatherNote)} ${safe(profileNote)} ${safe(avoidNote)}<br><span style="color:#817b71">${safe(occasion)} · ${safe(style)} · ${safe(weather==="any"?"Weather not specified":weather)}</span></div>${missing.length?`<p class="muted">For more complete outfits, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick='logOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>I've worn this outfit</button><button class="btn secondary" onclick='saveFavouriteOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>♡ Save favourite</button></div>`:`<div class="empty" style="margin-top:15px">Add a bottom or dress, a top and shoes to create a complete outfit.</div>`;
  };
  renderSavedOutfits();
 }
