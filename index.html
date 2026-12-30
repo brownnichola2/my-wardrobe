@@ -624,27 +624,31 @@ if(page==="stylist"){
  const studioMakeIdeas=(count,anchorId="")=>{
   const anchor=studioItem(anchorId),recentIds=new Set(readHistory().slice(0,5).flatMap(h=>h.itemIds||[]));
   const profile=readStyleProfile(),avoid=(profile.avoidColours||"").toLowerCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean),liked=(profile.preferredColours||"").toLowerCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean);
-  const pick=(list,chosen)=>{
+  const usedAcrossIdeas=new Set(),seenOutfits=new Set();
+  const pick=(list,chosen,ideaIndex)=>{
    let pool=list.filter(x=>!chosen.some(y=>y.id===x.id));if(!pool.length)return null;
    const safePool=pool.filter(x=>!avoid.some(t=>studioColour(x).includes(t)));if(safePool.length)pool=safePool;
    const fresh=pool.filter(x=>!recentIds.has(x.id));if(fresh.length)pool=fresh;
-   return pool.map(x=>{const harmony=chosen.length?chosen.reduce((sum,y)=>sum+studioHarmony(studioColour(x),studioColour(y)),0)/chosen.length:0;const pattern=(x.pattern||"").toLowerCase();const patternedCount=chosen.filter(y=>y.pattern&&!/plain/i.test(y.pattern)).length;return {x,score:(x.favourite?2:0)+(liked.some(t=>studioColour(x).includes(t))?3:0)+(Number(x.wearCount||0)<2?1:0)-(recentIds.has(x.id)?2:0)+harmony-(pattern&&!/plain/.test(pattern)&&patternedCount?1.5:0)+Math.random()*.4}}).sort((a,b)=>b.score-a.score)[0]?.x||null;
+   const unused=pool.filter(x=>!usedAcrossIdeas.has(x.id));if(unused.length)pool=unused;
+   return pool.map(x=>{const harmony=chosen.length?chosen.reduce((sum,y)=>sum+studioHarmony(studioColour(x),studioColour(y)),0)/chosen.length:0;const pattern=(x.pattern||"").toLowerCase();const patternedCount=chosen.filter(y=>y.pattern&&!/plain/i.test(y.pattern)).length;return {x,score:(x.favourite?2:0)+(liked.some(t=>studioColour(x).includes(t))?3:0)+(Number(x.wearCount||0)<2?1:0)-(recentIds.has(x.id)?2:0)+harmony-(pattern&&!/plain/.test(pattern)&&patternedCount?1.5:0)+Math.random()*1.2}}).sort((a,b)=>b.score-a.score)[0]?.x||null;
   };
   const results=[];
   for(let n=0;n<count;n++){
    const chosen=[],used=new Set();
    if(anchor){chosen.push(anchor);used.add(anchor.id)}
-   const add=(role,list)=>{if(chosen.some(x=>studioRoles.find(r=>r.cats.includes(x.category))?.key===role))return;const x=pick(list,chosen);if(x&&!used.has(x.id)){chosen.push(x);used.add(x.id)}};
+   const add=(role,list)=>{if(chosen.some(x=>studioRoles.find(r=>r.cats.includes(x.category))?.key===role))return;const x=pick(list,chosen,n);if(x&&!used.has(x.id)){chosen.push(x);used.add(x.id);usedAcrossIdeas.add(x.id)}};
    const hasDress=anchor?.category==="Dresses"||(!anchor&&n%3===2&&items.some(x=>x.category==="Dresses"));
    if(hasDress){if(!anchor||anchor.category!=="Dresses")add("dress",items.filter(x=>x.category==="Dresses"))}
    else{add("bottom",items.filter(x=>["Jeans","Track pants","Leggings","Trousers","Skirts"].includes(x.category)));add("top",items.filter(x=>["Tops","Jumpers"].includes(x.category)))}
    add("shoes",items.filter(x=>x.category==="Shoes"));
    if(n%2===0)add("layer",items.filter(x=>x.category==="Coats & jackets"));
    add("extra",items.filter(x=>["Bags","Accessories"].includes(x.category)));
-   if(chosen.length)results.push({ids:chosen.map(x=>x.id),title:"Look "+(n+1)});
+   const signature=chosen.map(x=>x.id).sort().join("|");
+   if(chosen.length&&!seenOutfits.has(signature)){seenOutfits.add(signature);results.push({ids:chosen.map(x=>x.id),title:"Look "+(results.length+1)});}
   }
   studioIdeas=results;
-  $("studioIdeas").innerHTML=results.length?`<h3 style="font:18px Georgia,serif;margin:14px 0 8px">${anchor?"Looks built around "+safe(anchor.name):"Fresh outfit inspiration"}</h3>${results.map((idea,i)=>{const chosen=idea.ids.map(studioItem).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${idea.title}</strong><div class="grid" style="margin-top:8px">${chosen.map(x=>`<article class="item" style="min-width:0"><img src="${x.photo}" alt="${safe(x.name)}" loading="lazy"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)} · ${safe(x.colour||"")}</small></div></article>`).join("")}</div><div class="actions"><button class="btn secondary small" data-studio-try="${i}">Try this look</button><button class="btn secondary small" data-studio-fav="${i}">♡ Save</button></div></div>`}).join("")}`:`<div class="empty">Add more wardrobe pieces to create outfit inspiration.</div>`;
+  const shortage=results.length<count?`<p class="muted">I could make ${results.length} genuinely different ${results.length===1?"look":"looks"} with the items currently in this wardrobe. Add more tops, bottoms, shoes or layers for more variety.</p>`:"";
+  $("studioIdeas").innerHTML=results.length?`<h3 style="font:18px Georgia,serif;margin:14px 0 8px">${anchor?"Looks built around "+safe(anchor.name):"Fresh outfit inspiration"}</h3>${results.map((idea,i)=>{const chosen=idea.ids.map(studioItem).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${idea.title}</strong><div class="grid" style="margin-top:8px">${chosen.map(x=>`<article class="item" style="min-width:0"><img src="${x.photo}" alt="${safe(x.name)}" loading="lazy"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)} · ${safe(x.colour||"")}</small></div></article>`).join("")}</div><div class="actions"><button class="btn secondary small" data-studio-try="${i}">Try this look</button><button class="btn secondary small" data-studio-fav="${i}">♡ Save</button></div></div>`}).join("")}${shortage}`:`<div class="empty">Add more wardrobe pieces to create outfit inspiration.</div>`;
   document.querySelectorAll("[data-studio-try]").forEach(btn=>btn.onclick=()=>studioSet(studioIdeas[Number(btn.dataset.studioTry)].ids));
   document.querySelectorAll("[data-studio-fav]").forEach(btn=>btn.onclick=()=>{const idea=studioIdeas[Number(btn.dataset.studioFav)];saveFavouriteOutfit(idea.ids,{title:idea.title,occasion:"Outfit inspiration",style:profile.preferredStyles||""})});
  };
