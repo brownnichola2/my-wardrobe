@@ -49,8 +49,30 @@ function save(x){return new Promise((ok,no)=>{let tx=db.transaction(STORE,"readw
 function remove(id){return new Promise((ok,no)=>{let r=db.transaction(STORE,"readwrite").objectStore(STORE).delete(id);r.onsuccess=ok;r.onerror=()=>no(r.error)})}
 function safe(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const HISTORY_KEY="my-wardrobe-wear-history-v1";
+const FAVOURITES_KEY="my-wardrobe-favourite-outfits-v1";
 function readHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch(e){return []}}
 function writeHistory(list){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list));return true}catch(e){alert("Your outfit history could not be saved in this browser.");return false}}
+function readFavourites(){try{return JSON.parse(localStorage.getItem(FAVOURITES_KEY)||"[]")}catch(e){return []}}
+function saveFavouriteOutfit(ids,details){
+ const unique=[...new Set(ids)].filter(id=>items.some(x=>x.id===id));
+ if(!unique.length){alert("There are no saved wardrobe items in this outfit.");return}
+ const favourites=readFavourites(),signature=unique.slice().sort().join("|");
+ if(favourites.some(f=>(f.itemIds||[]).slice().sort().join("|")===signature)){alert("That outfit is already in your favourites.");return}
+ favourites.unshift({id:"favourite-"+Date.now(),itemIds:unique,title:details.title||"Favourite outfit",occasion:details.occasion||"Everyday casual",style:details.style||"",savedAt:Date.now()});
+ try{localStorage.setItem(FAVOURITES_KEY,JSON.stringify(favourites.slice(0,100)));renderSavedOutfits();alert("Saved to your favourite outfits.")}catch(e){alert("Could not save this favourite outfit in your browser.")}
+}
+function deleteFavourite(id){
+ const next=readFavourites().filter(f=>f.id!==id);
+ try{localStorage.setItem(FAVOURITES_KEY,JSON.stringify(next));renderSavedOutfits()}catch(e){alert("Could not update your favourite outfits.")}
+}
+function renderSavedOutfits(){
+ const target=$("savedOutfits");if(!target)return;
+ const favourites=readFavourites();
+ target.innerHTML=favourites.length?favourites.map(f=>{
+  const chosen=(f.itemIds||[]).map(id=>items.find(x=>x.id===id)).filter(Boolean);
+  return `<div style="padding:13px 0;border-bottom:1px solid var(--line)"><strong>${safe(f.title||"Favourite outfit")}</strong><p class="muted">${safe(f.occasion||"")} ${f.style?"· "+safe(f.style):""}</p>${chosen.length?`<div class="outfit">${chosen.map(x=>`<div class="item"><img src="${x.photo}" alt="${safe(x.name)}"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)}</small></div></div>`).join("")}</div>`:`<p class="muted">Some items in this saved outfit are no longer in your wardrobe.</p>`}<div class="actions"><button class="btn small" onclick="logOutfit(${JSON.stringify(f.itemIds||[])},{occasion:${JSON.stringify(f.occasion||"Favourite outfit")},style:${JSON.stringify(f.style||"")},title:${JSON.stringify(f.title||"Favourite outfit")}})">I've worn this outfit</button><button class="btn secondary small" onclick="deleteFavourite('${f.id}')">Remove favourite</button></div></div>`
+ }).join(""):`<div class="empty">Your favourite outfits will appear here. Create an outfit above and save it when you love the combination.</div>`;
+}
 function money(v){let n=Number(v);return Number.isFinite(n)&&n>0?"£"+n.toFixed(2):"Not entered"}
 async function markWorn(id){
  const item=items.find(x=>x.id===id);if(!item)return;
@@ -196,14 +218,21 @@ if(page==="stylist"){
  <label>Occasion</label><select id="occasion"><option>Everyday casual</option><option>Shopping or errands</option><option>Going out</option><option>Work</option><option>Relaxing at home</option></select>
  <label>Style preference</label><select id="style"><option>Comfortable</option><option>Smart casual</option><option>Relaxed</option><option>Dressy</option></select>
  <label>Weather today</label><select id="weather"><option value="any">No weather preference</option><option value="warm">Warm / sunny</option><option value="mild">Mild / changeable</option><option value="cold">Cold</option><option value="wet">Rainy / wet</option></select>
- <div class="actions"><button class="btn" id="make">Create my outfit</button></div><div id="result"></div></section>`;
+ <div class="actions"><button class="btn" id="make">Create my outfit</button></div><div id="result"></div></section><section class="panel"><h2>Favourite outfits</h2><p class="muted">Keep combinations you love so you can wear them again.</p><div id="savedOutfits"></div></section>`;
  $("make").onclick=()=>{
   let b=$("bottom").value,occasion=$("occasion").value,style=$("style").value,weather=$("weather").value;
-  let pool=items.filter(x=>x.category!=="Accessories"&&x.category!=="Bags");
+  const recentIds=new Set(readHistory().slice(0,3).flatMap(h=>h.itemIds||[]));
+  const fresh=items.filter(x=>!recentIds.has(x.id));
+  const source=fresh.length?fresh:items;
+  let pool=source.filter(x=>x.category!=="Accessories"&&x.category!=="Bags");
   let bt=pool.filter(x=>bottoms.includes(x.category)&&(b==="any"||x.category===b));
   let tops=pool.filter(x=>["Tops","Jumpers","Coats & jackets","Dresses"].includes(x.category));
   let shoes=pool.filter(x=>x.category==="Shoes");
-  let accessories=items.filter(x=>["Accessories","Bags"].includes(x.category));
+  let accessories=source.filter(x=>["Accessories","Bags"].includes(x.category));
+  if(!bt.length)bt=items.filter(x=>bottoms.includes(x.category)&&(b==="any"||x.category===b));
+  if(!tops.length)tops=items.filter(x=>["Tops","Jumpers","Coats & jackets","Dresses"].includes(x.category));
+  if(!shoes.length)shoes=items.filter(x=>x.category==="Shoes");
+  if(!accessories.length)accessories=items.filter(x=>["Accessories","Bags"].includes(x.category));
   const choose=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
   let bottom=choose(bt),top=choose(tops),shoe=choose(shoes);
   if(weather==="cold"||weather==="wet"){
@@ -227,8 +256,9 @@ if(page==="stylist"){
   if(!bottom)missing.push("bottoms");
   if(!top)missing.push("a top, jumper or dress");
   if(!shoe)missing.push("shoes");
-  $("result").innerHTML=chosen.length?`<h2 style="margin-top:20px">Your outfit suggestion</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Stylist notes</strong><br>${safe(note)} ${safe(weatherNote)}<br><span style="color:#817b71">Occasion: ${safe(occasion)} · Style: ${safe(style)}</span></div>${missing.length?`<p class="muted">To complete more suggestions, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick="logOutfit(${JSON.stringify(chosen.map(x=>x.id))},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})">I've worn this outfit</button></div>`:`<div class="empty" style="margin-top:15px">Add a bottom, a top or dress, and shoes to start creating outfits.</div>`;
+  $("result").innerHTML=chosen.length?`<h2 style="margin-top:20px">Your outfit suggestion</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Stylist notes</strong><br>${safe(note)} ${safe(weatherNote)}<br><span style="color:#817b71">Occasion: ${safe(occasion)} · Style: ${safe(style)}</span></div>${missing.length?`<p class="muted">To complete more suggestions, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick="logOutfit(${JSON.stringify(chosen.map(x=>x.id))},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})">I've worn this outfit</button><button class="btn secondary" onclick="saveFavouriteOutfit(${JSON.stringify(chosen.map(x=>x.id))},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})">♡ Save favourite</button></div>`:`<div class="empty" style="margin-top:15px">Add a bottom, a top or dress, and shoes to start creating outfits.</div>`;
  };
+ renderSavedOutfits();
 }
 }
 function editItem(id){editing=id;brandFilter="";page="wardrobe";render();window.scrollTo(0,0)}
