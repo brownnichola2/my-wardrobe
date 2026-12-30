@@ -337,8 +337,6 @@ if(page==="capsule"){
  renderCapsule();
 }
 
-}
-
 if(page==="holiday"){
  const plans=readHolidayPlans();
  c.innerHTML=`<section class="panel"><h2>Holiday packing planner</h2><p class="muted">Plan what to take using clothes already saved in your wardrobe.</p><label>Destination</label><input id="tripDestination" placeholder="e.g. Kos, Greece"><label>Departure</label><input id="tripStart" type="date"><label>Return</label><input id="tripEnd" type="date"><label>Expected weather</label><select id="tripWeather"><option>Not sure yet</option><option>Hot and sunny</option><option>Warm</option><option>Mixed</option><option>Cool</option><option>Cold</option></select><h2 style="margin-top:18px">Choose what to pack</h2>${items.length?`<div class="grid">${items.map(x=>`<label class="item" style="margin:0"><img src="${x.photo}" alt="${safe(x.name)}"><div class="item-info"><input type="checkbox" name="packItem" value="${x.id}" style="width:auto;margin-right:6px"><strong style="display:inline">${safe(x.name)}</strong><small>${safe(x.category)}</small></div></label>`).join("")}</div>`:`<div class="empty">Add clothes to your wardrobe to build a packing list.</div>`}<div class="actions"><button class="btn" onclick="saveHolidayPlan()">Save packing plan</button></div></section><section class="panel"><h2>Saved holiday plans</h2>${plans.length?plans.map(p=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${safe(p.destination)}</strong><p class="muted">${safe(p.start)} to ${safe(p.end)} · ${safe(p.weather)} · ${(p.itemIds||[]).length} items selected</p><div class="grid">${(p.itemIds||[]).map(id=>items.find(x=>x.id===id)).filter(Boolean).map(tile).join("")}</div><div class="actions"><button class="btn secondary small" onclick="deleteHolidayPlan('${p.id}')">Delete plan</button></div></div>`).join(""):`<div class="empty">Your saved packing plans will appear here.</div>`}</section>`;
@@ -346,6 +344,7 @@ if(page==="holiday"){
 if(page==="care"){
  c.innerHTML=`<section class="panel"><h2>Laundry & clothing care</h2><p class="muted">Keep track of what's ready to wear, in the wash or waiting to be washed. Status is saved with each wardrobe item.</p><div class="note">Care labels are the best guide for washing temperatures and drying instructions. This tracker does not replace the garment's care label.</div></section><div id="careItems"></div>`;
  renderCare();
+}
 }
 
 function editItem(id){editing=id;brandFilter="";page="wardrobe";render();window.scrollTo(0,0)}
