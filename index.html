@@ -19,7 +19,7 @@ main{padding-bottom:35px}
 <div class="side-scrim" id="sideScrim"></div>
 <aside class="side-drawer" id="sideDrawer" aria-label="Main navigation">
 <div class="side-heading">MY WARDROBE</div>
-<button class="side-link active" data-page="home"><span>⌂</span>Overview</button><button class="side-link" data-page="wardrobe"><span>▤</span>My clothes</button><button class="side-link" data-page="brands"><span>◇</span>My brands</button><button class="side-link" data-page="stylist"><span>✧</span>Outfit ideas</button><button class="side-link" data-page="wear"><span>♡</span>Wear tracker</button><button class="side-link" data-page="calendar"><span>▦</span>Outfit calendar</button><button class="side-link" data-page="wishlist"><span>♡</span>Wishlist</button><button class="side-link" data-page="capsule"><span>◫</span>Capsule wardrobe</button><button class="side-link" data-page="holiday"><span>✈</span>Holiday planner</button><button class="side-link" data-page="care"><span>♧</span>Laundry & care</button>
+<button class="side-link active" data-page="home"><span>⌂</span>Overview</button><button class="side-link" data-page="wardrobe"><span>▤</span>My clothes</button><button class="side-link" data-page="brands"><span>◇</span>My brands</button><button class="side-link" data-page="stylist"><span>✧</span>Outfit ideas</button><button class="side-link" data-page="wear"><span>♡</span>Wear tracker</button><button class="side-link" data-page="calendar"><span>▦</span>Outfit calendar</button><button class="side-link" data-page="wishlist"><span>♡</span>Wishlist</button><button class="side-link" data-page="capsule"><span>◫</span>Capsule wardrobe</button><button class="side-link" data-page="holiday"><span>✈</span>Holiday planner</button><button class="side-link" data-page="care"><span>♧</span>Laundry & care</button><button class="side-link" data-page="spending"><span>£</span>Spending & backup</button>
 </aside>
 <header><div class="eyebrow">YOUR PERSONAL STYLE EDIT</div><h1>My Wardrobe</h1><p>A considered wardrobe. Beautifully organised.</p></header><main><section id="content"></section></main>
 <script>
@@ -113,6 +113,52 @@ function renderCare(){
  const target=$("careItems");if(!target)return;
  const groups=[["Ready to wear","clean"],["In the wash","washing"],["Needs washing","dirty"]];
  target.innerHTML=groups.map(([label,status])=>{const group=items.filter(x=>(x.laundryStatus||"clean")===status);return `<section class="panel"><h2>${label} (${group.length})</h2>${group.length?`<div class="grid">${group.map(x=>`<article class="item"><img src="${x.photo}" alt="${safe(x.name)}"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)}</small><div class="item-actions">${status!=="clean"?`<button onclick="setLaundryStatus('${x.id}','clean')">Mark ready to wear</button>`:""}${status!=="washing"?`<button onclick="setLaundryStatus('${x.id}','washing')">Put in wash</button>`:""}${status!=="dirty"?`<button onclick="setLaundryStatus('${x.id}','dirty')">Needs washing</button>`:""}</div></div></article>`).join("")}</div>`:`<p class="muted">No items here.</p>`}</section>`}).join("");
+}
+
+
+function downloadWardrobeBackup(){
+ getAll().then(all=>{
+  const payload={app:"My Wardrobe",backupVersion:1,createdAt:new Date().toISOString(),items:all,localData:{
+   wearHistory:localStorage.getItem(HISTORY_KEY)||"[]",
+   favouriteOutfits:localStorage.getItem(FAVOURITES_KEY)||"[]",
+   wishlist:localStorage.getItem(WISHLIST_KEY)||"[]",
+   capsule:localStorage.getItem(CAPSULE_KEY)||"[]",
+   holidayPlans:localStorage.getItem(HOLIDAY_KEY)||"[]"
+  }};
+  const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="my-wardrobe-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  alert("Your wardrobe backup has been created. Keep the downloaded file somewhere safe.");
+ }).catch(()=>alert("Could not create a backup. Your wardrobe has not been changed."));
+}
+async function restoreWardrobeBackup(file){
+ if(!file)return;
+ try{
+  const payload=JSON.parse(await file.text());
+  if(!payload||payload.app!=="My Wardrobe"||!Array.isArray(payload.items))throw new Error("This does not look like a My Wardrobe backup.");
+  if(!confirm("Restore this backup? Existing items with matching IDs will be updated; other existing items will be kept. Continue?"))return;
+  for(const item of payload.items){
+   if(!item||!item.id||!item.name||!item.photo)throw new Error("The backup contains an incomplete clothing item. Nothing was restored.");
+  }
+  for(const item of payload.items)await save(item);
+  const d=payload.localData||{};
+  const keys={wearHistory:HISTORY_KEY,favouriteOutfits:FAVOURITES_KEY,wishlist:WISHLIST_KEY,capsule:CAPSULE_KEY,holidayPlans:HOLIDAY_KEY};
+  for(const [field,key] of Object.entries(keys)){
+   if(typeof d[field]==="string")localStorage.setItem(key,d[field]);
+  }
+  items=await getAll();render();
+  alert("Backup restored. Your wardrobe now contains "+items.length+" items.");
+ }catch(e){alert("Restore failed: "+(e.message||"The backup file could not be read.")+" Your existing wardrobe items have not been deleted.");}
+}
+function renderSpending(){
+ const target=$("spendingContent");if(!target)return;
+ const priced=items.filter(x=>Number(x.purchasePrice)>0);
+ const total=priced.reduce((sum,x)=>sum+Number(x.purchasePrice),0);
+ const avg=priced.length?total/priced.length:0;
+ const unpriced=items.length-priced.length;
+ const rows=priced.slice().sort((a,b)=>Number(b.purchasePrice)-Number(a.purchasePrice));
+ target.innerHTML=`<section class="panel"><h2>Wardrobe spending</h2><p class="muted">Based on purchase prices saved against your wardrobe items.</p><div class="stats"><div class="stat"><strong>£${total.toFixed(2)}</strong><span>TOTAL RECORDED SPEND</span></div><div class="stat"><strong>${priced.length}</strong><span>ITEMS WITH A PRICE</span></div><div class="stat"><strong>£${avg.toFixed(2)}</strong><span>AVERAGE ITEM PRICE</span></div></div><p class="muted">${unpriced} item${unpriced===1?" has":"s have"} no purchase price recorded. Edit an item in My clothes to add or update its price.</p>${rows.length?`<h2>Highest purchase prices</h2>${rows.map(x=>`<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)"><img src="${x.photo}" alt="${safe(x.name)}" style="width:48px;height:58px;object-fit:cover;border-radius:8px"><div style="flex:1"><strong>${safe(x.name)}</strong><small class="muted" style="display:block">${safe(x.brand||x.category)}</small></div><strong>£${Number(x.purchasePrice).toFixed(2)}</strong></div>`).join("")}`:`<div class="empty">Add purchase prices to your wardrobe items to see your spending summary.</div>`}</section>`;
 }
 
 const HISTORY_KEY="my-wardrobe-wear-history-v1";
@@ -345,6 +391,12 @@ if(page==="care"){
  c.innerHTML=`<section class="panel"><h2>Laundry & clothing care</h2><p class="muted">Keep track of what's ready to wear, in the wash or waiting to be washed. Status is saved with each wardrobe item.</p><div class="note">Care labels are the best guide for washing temperatures and drying instructions. This tracker does not replace the garment's care label.</div></section><div id="careItems"></div>`;
  renderCare();
 }
+}
+
+
+if(page==="spending"){
+ c.innerHTML=`<div id="spendingContent"></div><section class="panel"><h2>Backup & restore</h2><p class="muted">Keep a copy of your wardrobe, including clothing photos, wear history, favourite outfits, wishlist, capsule selections and holiday plans.</p><div class="actions"><button class="btn" onclick="downloadWardrobeBackup()">↓ Download full backup</button></div><label for="backupFile">Restore from a backup file</label><input id="backupFile" type="file" accept=".json,application/json" onchange="restoreWardrobeBackup(this.files&&this.files[0])"><p class="muted">Restore adds backup items to your current wardrobe and updates matching item IDs. It does not delete other items already saved on this device.</p><div class="note">Backups are stored as a file you download. Save a copy somewhere safe, such as iCloud Drive. Restoring a backup is the way to move your wardrobe to another device.</div></section>`;
+ renderSpending();
 }
 
 function editItem(id){editing=id;brandFilter="";page="wardrobe";render();window.scrollTo(0,0)}
