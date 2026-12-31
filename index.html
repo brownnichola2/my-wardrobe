@@ -166,7 +166,8 @@ function downloadWardrobeBackup(){
    holidayPlans:localStorage.getItem(HOLIDAY_KEY)||"[]",
    styleProfile:localStorage.getItem(STYLE_PROFILE_KEY)||"{}",
    plannedOutfits:localStorage.getItem(PLANNED_OUTFITS_KEY)||"[]",
-   customColours:localStorage.getItem(COLOUR_LIBRARY_KEY)||"[]"
+   customColours:localStorage.getItem(COLOUR_LIBRARY_KEY)||"[]",
+   outfitFeedback:localStorage.getItem(OUTFIT_FEEDBACK_KEY)||"{}"
   }};
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -186,7 +187,7 @@ async function restoreWardrobeBackup(file){
   }
   for(const item of payload.items)await save(item);
   const d=payload.localData||{};
-  const keys={wearHistory:HISTORY_KEY,favouriteOutfits:FAVOURITES_KEY,wishlist:WISHLIST_KEY,capsule:CAPSULE_KEY,holidayPlans:HOLIDAY_KEY,styleProfile:STYLE_PROFILE_KEY,plannedOutfits:PLANNED_OUTFITS_KEY,customColours:COLOUR_LIBRARY_KEY};
+  const keys={wearHistory:HISTORY_KEY,favouriteOutfits:FAVOURITES_KEY,wishlist:WISHLIST_KEY,capsule:CAPSULE_KEY,holidayPlans:HOLIDAY_KEY,styleProfile:STYLE_PROFILE_KEY,plannedOutfits:PLANNED_OUTFITS_KEY,customColours:COLOUR_LIBRARY_KEY,outfitFeedback:OUTFIT_FEEDBACK_KEY};
   for(const [field,key] of Object.entries(keys)){
    if(typeof d[field]==="string")localStorage.setItem(key,d[field]);
   }
@@ -276,6 +277,19 @@ function renderWardrobeGaps(){
 const HISTORY_KEY="my-wardrobe-wear-history-v1";
 const FAVOURITES_KEY="my-wardrobe-favourite-outfits-v1";
 const PLANNED_OUTFITS_KEY="my-wardrobe-planned-outfits-v1";
+const OUTFIT_FEEDBACK_KEY="my-wardrobe-outfit-feedback-v1";
+function readOutfitFeedback(){try{return JSON.parse(localStorage.getItem(OUTFIT_FEEDBACK_KEY)||"{}")}catch(e){return {}}}
+function writeOutfitFeedback(data){try{localStorage.setItem(OUTFIT_FEEDBACK_KEY,JSON.stringify(data));return true}catch(e){alert("Could not save outfit feedback in this browser.");return false}}
+function rateOutfit(ids,rating,details={}){
+ const signature=[...new Set(ids||[])].sort().join("|");if(!signature)return;
+ const data=readOutfitFeedback();data[signature]={rating,ids:[...new Set(ids)],occasion:details.occasion||"",style:details.style||"",at:Date.now()};
+ if(!writeOutfitFeedback(data))return;
+ if(rating==="heart")saveFavouriteOutfit(ids,{title:details.title||"Favourite outfit",occasion:details.occasion||"Everyday casual",style:details.style||""});
+ const msg=rating==="up"?"Thanks! I'll use this as a style you like.":rating==="down"?"Thanks. I'll avoid suggesting this combination again.":"Saved to your favourite outfits.";
+ const el=document.getElementById(details.feedbackTarget||"");if(el)el.textContent=msg;
+}
+function outfitFeedbackMarkup(ids,occasion,style,title,target){const args=JSON.stringify(ids),o=JSON.stringify(occasion||""),st=JSON.stringify(style||""),ti=JSON.stringify(title||"Outfit suggestion");return `<div class="actions" aria-label="Rate this outfit"><button class="btn secondary small" type="button" onclick='rateOutfit(${args},"up",{occasion:${o},style:${st},title:${ti},feedbackTarget:${JSON.stringify(target)}})' aria-label="Like this outfit">👍</button><button class="btn secondary small" type="button" onclick='rateOutfit(${args},"down",{occasion:${o},style:${st},title:${ti},feedbackTarget:${JSON.stringify(target)}})' aria-label="Dislike this outfit">👎</button><button class="btn secondary small" type="button" onclick='rateOutfit(${args},"heart",{occasion:${o},style:${st},title:${ti},feedbackTarget:${JSON.stringify(target)}})' aria-label="Favourite this outfit">♥</button><span id="${target}" class="muted" aria-live="polite"></span></div>`}
+
 function readPlannedOutfits(){try{return JSON.parse(localStorage.getItem(PLANNED_OUTFITS_KEY)||"[]")}catch(e){return []}}
 function writePlannedOutfits(list){try{localStorage.setItem(PLANNED_OUTFITS_KEY,JSON.stringify(list));return true}catch(e){alert("Your outfit plan could not be saved in this browser.");return false}}
 function savePlannedOutfit(date,ids,title,occasion){
@@ -581,7 +595,7 @@ if(page==="stylist"){
  <label>Styling direction</label><select id="style">${["Comfortable","Smart casual","Relaxed","Dressy","Sporty","Classic"].map(v=>`<option ${v===savedStyle?"selected":""}>${v}</option>`).join("")}</select>
  <label>Weather</label><select id="weather"><option value="any">No weather preference</option><option value="warm">Warm / sunny</option><option value="mild">Mild / changeable</option><option value="cold">Cold</option><option value="wet">Rainy / wet</option></select>
  <div class="note">Your saved colour preferences and colours to avoid are applied automatically. Outfits with unknown colours or incompatible styles are rejected. Accessories are never added automatically.</div><div class="actions"><button class="btn secondary small" id="clearOutfitMemory" type="button">Clear suggested outfit memory</button></div><div class="actions"><button class="btn" id="make">Create my outfit</button></div><div id="result"></div></section><section class="panel" id="inspirationStudio"><div class="eyebrow">OUTFIT INSPIRATION STUDIO</div><h2>Mix, match and create your look</h2><p class="muted">Build an outfit from your actual wardrobe, start with a favourite piece, or ask for fresh combinations.</p>
- <div class="actions"><button class="btn" id="studioSurprise">Surprise me</button><button class="btn secondary" id="studioThree">Give me 3 ideas</button></div>
+ <div class="actions"><button class="btn" id="studioSurprise">Surprise me</button><button class="btn secondary" id="studioThree">Give me 3 ideas</button><button class="btn secondary" id="studioFive">Give me 5 ideas</button><button class="btn secondary" id="studioEight">Give me 8 ideas</button></div>
  <label for="studioAnchor">Start with one item (optional)</label><select id="studioAnchor"><option value="">No starting item</option>${items.map(x=>`<option value="${safe(x.id)}">${safe(x.name)} · ${safe(x.category)}</option>`).join("")}</select>
  <div id="studioIdeas"></div>
  <div class="divider" style="margin:16px 0;border-top:1px solid var(--line)"></div>
@@ -632,7 +646,7 @@ if(page==="stylist"){
  const studioMakeIdeas=(count,anchorId="")=>{
   const anchor=studioItem(anchorId),recentIds=new Set(readHistory().slice(0,5).flatMap(h=>h.itemIds||[])),memory=readOutfitMemory();
   const profile=readStyleProfile(),avoid=(profile.avoidColours||"").toLowerCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean),liked=(profile.preferredColours||"").toLowerCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean);
-  const usedAcrossIdeas=new Set(),seenOutfits=new Set();
+  const usedAcrossIdeas=new Set(),seenOutfits=new Set(),feedback=readOutfitFeedback();
   const pick=(list,chosen,ideaIndex)=>{
    let pool=list.filter(x=>!chosen.some(y=>y.id===x.id));if(!pool.length)return null;
    const safePool=pool.filter(x=>!avoid.some(t=>studioColour(x).includes(t)));if(safePool.length)pool=safePool;
@@ -641,7 +655,7 @@ if(page==="stylist"){
    return pool.map(x=>{const harmony=chosen.length?chosen.reduce((sum,y)=>sum+studioHarmony(studioColour(x),studioColour(y)),0)/chosen.length:0;const pattern=(x.pattern||"").toLowerCase();const patternedCount=chosen.filter(y=>y.pattern&&!/plain/i.test(y.pattern)).length;return {x,score:(x.favourite?2:0)+(liked.some(t=>studioColour(x).includes(t))?3:0)+(Number(x.wearCount||0)<2?1:0)-(recentIds.has(x.id)?2:0)+harmony-(pattern&&!/plain/.test(pattern)&&patternedCount?1.5:0)+Math.random()*1.2}}).sort((a,b)=>b.score-a.score)[0]?.x||null;
   };
   const results=[];
-  for(let n=0;n<count;n++){
+  for(let n=0;n<Math.max(40,count*35)&&results.length<count;n++){
    const chosen=[],used=new Set();
    if(anchor){chosen.push(anchor);used.add(anchor.id)}
    const add=(role,list)=>{if(chosen.some(x=>studioRoles.find(r=>r.cats.includes(x.category))?.key===role))return;const x=pick(list,chosen,n);if(x&&!used.has(x.id)){chosen.push(x);used.add(x.id);usedAcrossIdeas.add(x.id)}};
@@ -650,18 +664,20 @@ if(page==="stylist"){
    else{add("bottom",items.filter(x=>["Jeans","Track pants","Leggings","Trousers","Shorts"].includes(x.category)));add("top",items.filter(x=>["Tops","Jumpers"].includes(x.category)))}
    add("shoes",items.filter(x=>x.category==="Shoes"));
    if(n%2===0&&["cold","wet"].includes($("weather").value))add("layer",items.filter(x=>x.category==="Coats & jackets"));
-   const ids=chosen.map(x=>x.id),signature=outfitSignature(ids);
-   if(chosen.length>=3&&outfitPasses(chosen)&&!seenOutfits.has(signature)&&!memory.some(x=>x.signature===signature)){seenOutfits.add(signature);rememberSuggested(ids,"inspiration");results.push({ids,title:"Look "+(results.length+1)});}
+   const ids=chosen.map(x=>x.id),signature=outfitSignature(ids),feedbackEntry=feedback[signature];
+   if(chosen.length>=3&&outfitPasses(chosen)&&!(feedbackEntry&&feedbackEntry.rating==="down")&&!seenOutfits.has(signature)&&!memory.some(x=>x.signature===signature)){seenOutfits.add(signature);rememberSuggested(ids,"inspiration");results.push({ids,title:"Look "+(results.length+1)});}
   }
   studioIdeas=results;
   const shortage=results.length<count?`<p class="muted">I could make ${results.length} genuinely different ${results.length===1?"look":"looks"} with the items currently in this wardrobe. Add more tops, bottoms, shoes or layers for more variety.</p>`:"";
-  $("studioIdeas").innerHTML=results.length?`<h3 style="font:18px Georgia,serif;margin:14px 0 8px">${anchor?"Looks built around "+safe(anchor.name):"Fresh outfit inspiration"}</h3>${results.map((idea,i)=>{const chosen=idea.ids.map(studioItem).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${idea.title}</strong><div class="grid" style="margin-top:8px">${chosen.map(x=>`<article class="item" style="min-width:0"><img src="${x.photo}" alt="${safe(x.name)}" loading="lazy"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)} · ${safe(x.colour||"")}</small></div></article>`).join("")}</div><div class="actions"><button class="btn secondary small" data-studio-try="${i}">Try this look</button><button class="btn secondary small" data-studio-fav="${i}">♡ Save</button></div></div>`}).join("")}${shortage}`:`<div class="empty">Add more wardrobe pieces to create outfit inspiration.</div>`;
+  $("studioIdeas").innerHTML=results.length?`<h3 style="font:18px Georgia,serif;margin:14px 0 8px">${anchor?"Looks built around "+safe(anchor.name):"Fresh outfit inspiration"}</h3>${results.map((idea,i)=>{const chosen=idea.ids.map(studioItem).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${idea.title}</strong><div class="grid" style="margin-top:8px">${chosen.map(x=>`<article class="item" style="min-width:0"><img src="${x.photo}" alt="${safe(x.name)}" loading="lazy"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)} · ${safe(x.colour||"")}</small></div></article>`).join("")}</div><div class="actions"><button class="btn secondary small" data-studio-try="${i}">Try this look</button></div>${outfitFeedbackMarkup(idea.ids,"Outfit inspiration",profile.preferredStyles||"",idea.title,"studio-feedback-"+i)}</div>`}).join("")}${shortage}`:`<div class="empty">Add more wardrobe pieces to create outfit inspiration.</div>`;
   document.querySelectorAll("[data-studio-try]").forEach(btn=>btn.onclick=()=>studioSet(studioIdeas[Number(btn.dataset.studioTry)].ids));
-  document.querySelectorAll("[data-studio-fav]").forEach(btn=>btn.onclick=()=>{const idea=studioIdeas[Number(btn.dataset.studioFav)];saveFavouriteOutfit(idea.ids,{title:idea.title,occasion:"Outfit inspiration",style:profile.preferredStyles||""})});
+
  };
  $("clearOutfitMemory").onclick=()=>{if(confirm("Clear the list of previously suggested outfits?")){localStorage.removeItem(OUTFIT_MEMORY_KEY);alert("Suggested outfit memory cleared.")}};
  $("studioSurprise").onclick=()=>studioMakeIdeas(1,$("studioAnchor").value);
  $("studioThree").onclick=()=>studioMakeIdeas(3,$("studioAnchor").value);
+ $("studioFive").onclick=()=>studioMakeIdeas(5,$("studioAnchor").value);
+ $("studioEight").onclick=()=>studioMakeIdeas(8,$("studioAnchor").value);
  $("studioClear").onclick=()=>{studioSelection={top:"",bottom:"",dress:"",layer:"",shoes:"",extra:""};studioRenderSelectors();studioRenderPreview()};
  $("studioSave").onclick=()=>{const ids=studioIds();if(!ids.length){alert("Choose some pieces first.");return}saveFavouriteOutfit(ids,{title:"My mix-and-match look",occasion:"Outfit inspiration",style:profile.preferredStyles||""})};
  $("studioPlan").onclick=()=>{const ids=studioIds();if(!ids.length){alert("Choose some pieces first.");return}savePlannedOutfit($("studioPlanDate").value,ids,"My planned outfit","Outfit inspiration")};
@@ -686,6 +702,7 @@ if(page==="stylist"){
   const b=$("bottom").value,occasion=$("occasion").value,style=$("style").value,weather=$("weather").value;
   if(!items.length){$("result").innerHTML=`<div class="empty" style="margin-top:15px">Add clothes to your wardrobe first, then your stylist can build outfits from them.</div>`;return}
   const recentIds=new Set(readHistory().slice(0,3).flatMap(h=>h.itemIds||[]));
+  const feedback=readOutfitFeedback();
   const terms=v=>(v||"").toLowerCase().split(/[,;]+/).map(t=>t.trim()).filter(Boolean);
   const preferred=terms(profile.preferredColours),avoided=terms(profile.avoidColours);
   const colourText=x=>[x.colour,x.secondaryColour].filter(Boolean).join(" ").toLowerCase();
@@ -739,6 +756,7 @@ if(page==="stylist"){
    const text=colourText(x),avoid=hasTerm(text,avoided),love=hasTerm(text,preferred);
    let score=(Number(x.favourite)?1.5:0)+(love?4:0)+seasonalScore(x)+occasionScore(x);
    if(recentIds.has(x.id))score-=2.5;
+   for(const entry of Object.values(feedback)){if(entry.rating==="up"&&(entry.ids||[]).includes(x.id))score+=0.8;}
    if(avoid)score-=20;
    const pattern=(x.pattern||"").toLowerCase();
    if(pattern&&pattern!=="plain"&&chosen.some(y=>y.pattern&&y.pattern.toLowerCase()!=="plain"))score-=2;
@@ -795,9 +813,10 @@ if(page==="stylist"){
   const ids=chosen.map(x=>x.id);
   const memory=readOutfitMemory();
   const signature=outfitSignature(ids);
-  const valid=chosen.length>=3&&outfitPasses(chosen)&&!memory.some(x=>x.signature===signature);
+  const priorFeedback=feedback[signature];
+  const valid=chosen.length>=3&&outfitPasses(chosen)&&!(priorFeedback&&priorFeedback.rating==="down")&&!memory.some(x=>x.signature===signature);
   if(valid)rememberSuggested(ids,"personal-stylist");
-  $("result").innerHTML=valid?`<h2 style="margin-top:20px">Your coordinated outfit</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Why these pieces work</strong><br>${safe(note)} ${safe(weatherNote)} ${safe(profileNote)} ${safe(avoidNote)}<br><span style="color:#817b71">${safe(occasion)} · ${safe(style)} · ${safe(weather==="any"?"Weather not specified":weather)}</span></div>${missing.length?`<p class="muted">For more complete outfits, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick='logOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>I've worn this outfit</button><button class="btn secondary" onclick='saveFavouriteOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>♡ Save favourite</button></div>`:`<div class="empty" style="margin-top:15px">Add a bottom or dress, a top and shoes to create a complete outfit.</div>`;
+  $("result").innerHTML=valid?`<h2 style="margin-top:20px">Your coordinated outfit</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Why these pieces work</strong><br>${safe(note)} ${safe(weatherNote)} ${safe(profileNote)} ${safe(avoidNote)}<br><span style="color:#817b71">${safe(occasion)} · ${safe(style)} · ${safe(weather==="any"?"Weather not specified":weather)}</span></div>${missing.length?`<p class="muted">For more complete outfits, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick='logOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>I've worn this outfit</button><button class="btn secondary" onclick='saveFavouriteOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>♡ Save favourite</button></div>${outfitFeedbackMarkup(ids,occasion,style,"Outfit suggestion","main-outfit-feedback")} `:`<div class="empty" style="margin-top:15px">Add a bottom or dress, a top and shoes to create a complete outfit.</div>`;
  };
  renderSavedOutfits();
 }
