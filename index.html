@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ee"><meta name="description" content="My Wardrobe — your personal wardrobe organiser and balanced outfit stylist, Version 42."><title>My Wardrobe | Version 42</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ee"><meta name="description" content="My Wardrobe — your personal wardrobe organiser and balanced outfit stylist, Version 43."><title>My Wardrobe | Version 43</title>
 <style>
 :root{--bg:#f6f3ee;--paper:#fffefa;--ink:#292722;--muted:#817b71;--line:#e7e0d6;--accent:#9b8065;--soft:#eee8df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{max-width:760px;margin:auto;padding:27px 20px 18px}.eyebrow{font-size:10px;letter-spacing:2.2px;font-weight:700;color:var(--accent)}h1{font:400 36px Georgia,serif;margin:9px 0 4px}header p{font-size:13px;color:var(--muted);margin:0}main{max-width:760px;margin:auto;padding:0 15px 100px}.tabs{display:flex;gap:8px;overflow:auto;padding:0 0 14px}.tab{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:25px;padding:10px 15px;white-space:nowrap}.tab.active{background:var(--ink);color:white;border-color:var(--ink)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px}.panel h2{font:400 23px Georgia,serif;margin:0 0 7px}.muted{font-size:13px;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}.stat{background:var(--soft);border-radius:13px;padding:12px;border:0;text-align:left;width:100%;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s,background .15s}.stat:active{transform:scale(.97)}.stat:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.stat strong{font:25px Georgia,serif;display:block}.stat span{font-size:9px;letter-spacing:.7px;color:var(--muted)}.btn{border:0;border-radius:25px;background:var(--ink);color:white;padding:12px 17px;font-weight:600}.btn.secondary{background:var(--soft);color:var(--ink)}.btn.small{padding:8px 12px;font-size:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:white}.item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--soft)}.item-info{padding:9px}.item-info strong{font-size:13px;display:block}.item-info small{font-size:11px;color:var(--muted);display:block;margin-top:3px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{min-width:0}.item-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.item-actions button{border:0;background:none;color:var(--accent);padding:0;font-size:12px;font-weight:600}.item-actions .remove{color:#94685b}.empty{border:1px dashed var(--line);border-radius:13px;text-align:center;padding:27px 14px;color:var(--muted);font-size:13px;line-height:1.5}.note{background:#f1ece4;border-radius:12px;padding:12px;color:#6f675c;font-size:12px;line-height:1.5;margin-top:14px}.brand-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}.brand{border:1px solid var(--line);border-radius:12px;padding:13px;background:white;text-align:left;width:100%;cursor:pointer}.brand strong{display:block;font:19px Georgia,serif}.brand small{color:var(--muted)}.outfit{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}footer{position:fixed;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:flex-start;gap:2px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}footer::-webkit-scrollbar{display:none}footer button{flex:0 0 68px;min-width:68px;max-width:none;border:0;background:none;color:var(--muted);padding:8px 3px;font-size:11px;white-space:normal;line-height:1.25}footer button.active{color:var(--ink);font-weight:700}.tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}@media(min-width:580px){.grid,.outfit{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
@@ -281,14 +281,30 @@ const OUTFIT_FEEDBACK_KEY="my-wardrobe-outfit-feedback-v1";
 function readOutfitFeedback(){try{return JSON.parse(localStorage.getItem(OUTFIT_FEEDBACK_KEY)||"{}")}catch(e){return {}}}
 function writeOutfitFeedback(data){try{localStorage.setItem(OUTFIT_FEEDBACK_KEY,JSON.stringify(data));return true}catch(e){alert("Could not save outfit feedback in this browser.");return false}}
 function rateOutfit(ids,rating,details={}){
- const signature=[...new Set(ids||[])].sort().join("|");if(!signature)return;
- const data=readOutfitFeedback();data[signature]={rating,ids:[...new Set(ids)],occasion:details.occasion||"",style:details.style||"",at:Date.now()};
+ const unique=[...new Set(ids||[])],signature=unique.slice().sort().join("|");if(!signature)return;
+ let reason="";
+ if(rating==="down"){
+  const answer=prompt("What didn't work? Choose one: colour, style, fit, occasion, combination, or other.","combination");
+  reason=(answer||"combination").trim().toLowerCase();
+  if(!["colour","style","fit","occasion","combination","other"].includes(reason))reason="other";
+ }
+ const data=readOutfitFeedback();data[signature]={rating,ids:unique,occasion:details.occasion||"",style:details.style||"",reason,at:Date.now()};
  if(!writeOutfitFeedback(data))return;
  if(rating==="heart")saveFavouriteOutfit(ids,{title:details.title||"Favourite outfit",occasion:details.occasion||"Everyday casual",style:details.style||""});
- const msg=rating==="up"?"Thanks! I'll use this as a style you like.":rating==="down"?"Thanks. I'll avoid suggesting this combination again.":"Saved to your favourite outfits.";
+ const msg=rating==="up"?"Thanks! I'll look for more outfits with these pieces and similar combinations.":rating==="down"?`Thanks. I'll avoid this combination and take your ${reason} feedback into account.`:"Saved to your favourite outfits.";
  const el=document.getElementById(details.feedbackTarget||"");if(el)el.textContent=msg;
 }
 function outfitFeedbackMarkup(ids,occasion,style,title,target){const args=JSON.stringify(ids),o=JSON.stringify(occasion||""),st=JSON.stringify(style||""),ti=JSON.stringify(title||"Outfit suggestion");return `<div class="actions" aria-label="Rate this outfit"><button class="btn secondary small" type="button" onclick='rateOutfit(${args},"up",{occasion:${o},style:${st},title:${ti},feedbackTarget:${JSON.stringify(target)}})' aria-label="Like this outfit">👍</button><button class="btn secondary small" type="button" onclick='rateOutfit(${args},"down",{occasion:${o},style:${st},title:${ti},feedbackTarget:${JSON.stringify(target)}})' aria-label="Dislike this outfit">👎</button><button class="btn secondary small" type="button" onclick='rateOutfit(${args},"heart",{occasion:${o},style:${st},title:${ti},feedbackTarget:${JSON.stringify(target)}})' aria-label="Favourite this outfit">♥</button><span id="${target}" class="muted" aria-live="polite"></span></div>`}
+function outfitLearningScore(item,chosen,feedback,occasion="",style=""){
+ let score=0;
+ for(const entry of Object.values(feedback||{})){
+  const ids=entry.ids||[],sharesItem=ids.includes(item.id),sharesChosen=chosen.some(x=>ids.includes(x.id));
+  if(entry.rating==="down"&&sharesItem&&sharesChosen){
+   score-=entry.reason==="colour"?1.5:entry.reason==="fit"?1:entry.reason==="occasion"&&entry.occasion!==occasion?0.5:2.5;
+  }else if((entry.rating==="up"||entry.rating==="heart")&&sharesItem){score+=entry.rating==="heart"?1.2:0.8;}
+ }
+ return score;
+}
 
 function readPlannedOutfits(){try{return JSON.parse(localStorage.getItem(PLANNED_OUTFITS_KEY)||"[]")}catch(e){return []}}
 function writePlannedOutfits(list){try{localStorage.setItem(PLANNED_OUTFITS_KEY,JSON.stringify(list));return true}catch(e){alert("Your outfit plan could not be saved in this browser.");return false}}
@@ -653,7 +669,7 @@ if(page==="stylist"){
    const safePool=pool.filter(x=>!avoid.some(t=>studioColour(x).includes(t)));if(safePool.length)pool=safePool;
    const fresh=pool.filter(x=>!recentIds.has(x.id));if(fresh.length)pool=fresh;
    const unused=pool.filter(x=>!usedAcrossIdeas.has(x.id));if(unused.length)pool=unused;
-   return pool.map(x=>{const harmony=chosen.length?chosen.reduce((sum,y)=>sum+studioHarmony(studioColour(x),studioColour(y)),0)/chosen.length:0;const pattern=(x.pattern||"").toLowerCase();const patternedCount=chosen.filter(y=>y.pattern&&!/plain/i.test(y.pattern)).length;return {x,score:(x.favourite?2:0)+(liked.some(t=>studioColour(x).includes(t))?3:0)+(Number(x.wearCount||0)<2?1:0)-(recentIds.has(x.id)?2:0)+harmony-(pattern&&!/plain/.test(pattern)&&patternedCount?1.5:0)+Math.random()*1.2}}).sort((a,b)=>b.score-a.score)[0]?.x||null;
+   return pool.map(x=>{const harmony=chosen.length?chosen.reduce((sum,y)=>sum+studioHarmony(studioColour(x),studioColour(y)),0)/chosen.length:0;const pattern=(x.pattern||"").toLowerCase();const patternedCount=chosen.filter(y=>y.pattern&&!/plain/i.test(y.pattern)).length;return {x,score:(x.favourite?2:0)+(liked.some(t=>studioColour(x).includes(t))?3:0)+(Number(x.wearCount||0)<2?1:0)-(recentIds.has(x.id)?2:0)+harmony+outfitLearningScore(x,chosen,feedback,"Outfit inspiration",profile.preferredStyles||"")-(pattern&&!/plain/.test(pattern)&&patternedCount?1.5:0)+Math.random()*1.2}}).sort((a,b)=>b.score-a.score)[0]?.x||null;
   };
   const results=[];
   for(let n=0;n<Math.max(40,count*35)&&results.length<count;n++){
@@ -757,7 +773,7 @@ if(page==="stylist"){
    const text=colourText(x),avoid=hasTerm(text,avoided),love=hasTerm(text,preferred);
    let score=(Number(x.favourite)?1.5:0)+(love?4:0)+seasonalScore(x)+occasionScore(x);
    if(recentIds.has(x.id))score-=2.5;
-   for(const entry of Object.values(feedback)){if(entry.rating==="up"&&(entry.ids||[]).includes(x.id))score+=0.8;}
+   score+=outfitLearningScore(x,chosen,feedback,occasion,style);
    if(avoid)score-=20;
    const pattern=(x.pattern||"").toLowerCase();
    if(pattern&&pattern!=="plain"&&chosen.some(y=>y.pattern&&y.pattern.toLowerCase()!=="plain"))score-=2;
