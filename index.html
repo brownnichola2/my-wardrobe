@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ee"><title>My Wardrobe | Version 39</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f3ee"><title>My Wardrobe | Version 36</title>
 <style>
 :root{--bg:#f6f3ee;--paper:#fffefa;--ink:#292722;--muted:#817b71;--line:#e7e0d6;--accent:#9b8065;--soft:#eee8df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{max-width:760px;margin:auto;padding:27px 20px 18px}.eyebrow{font-size:10px;letter-spacing:2.2px;font-weight:700;color:var(--accent)}h1{font:400 36px Georgia,serif;margin:9px 0 4px}header p{font-size:13px;color:var(--muted);margin:0}main{max-width:760px;margin:auto;padding:0 15px 100px}.tabs{display:flex;gap:8px;overflow:auto;padding:0 0 14px}.tab{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:25px;padding:10px 15px;white-space:nowrap}.tab.active{background:var(--ink);color:white;border-color:var(--ink)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px}.panel h2{font:400 23px Georgia,serif;margin:0 0 7px}.muted{font-size:13px;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}.stat{background:var(--soft);border-radius:13px;padding:12px;border:0;text-align:left;width:100%;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s,background .15s}.stat:active{transform:scale(.97)}.stat:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.stat strong{font:25px Georgia,serif;display:block}.stat span{font-size:9px;letter-spacing:.7px;color:var(--muted)}.btn{border:0;border-radius:25px;background:var(--ink);color:white;padding:12px 17px;font-weight:600}.btn.secondary{background:var(--soft);color:var(--ink)}.btn.small{padding:8px 12px;font-size:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:white}.item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--soft)}.item-info{padding:9px}.item-info strong{font-size:13px;display:block}.item-info small{font-size:11px;color:var(--muted);display:block;margin-top:3px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.filters input,.filters select{min-width:0}.item-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.item-actions button{border:0;background:none;color:var(--accent);padding:0;font-size:12px;font-weight:600}.item-actions .remove{color:#94685b}.empty{border:1px dashed var(--line);border-radius:13px;text-align:center;padding:27px 14px;color:var(--muted);font-size:13px;line-height:1.5}.note{background:#f1ece4;border-radius:12px;padding:12px;color:#6f675c;font-size:12px;line-height:1.5;margin-top:14px}.brand-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:13px}.brand{border:1px solid var(--line);border-radius:12px;padding:13px;background:white;text-align:left;width:100%;cursor:pointer}.brand strong{display:block;font:19px Georgia,serif}.brand small{color:var(--muted)}.outfit{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px}footer{position:fixed;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:flex-start;gap:2px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}footer::-webkit-scrollbar{display:none}footer button{flex:0 0 68px;min-width:68px;max-width:none;border:0;background:none;color:var(--muted);padding:8px 3px;font-size:11px;white-space:normal;line-height:1.25}footer button.active{color:var(--ink);font-weight:700}.tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}@media(min-width:580px){.grid,.outfit{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
@@ -166,8 +166,7 @@ function downloadWardrobeBackup(){
    holidayPlans:localStorage.getItem(HOLIDAY_KEY)||"[]",
    styleProfile:localStorage.getItem(STYLE_PROFILE_KEY)||"{}",
    plannedOutfits:localStorage.getItem(PLANNED_OUTFITS_KEY)||"[]",
-   customColours:localStorage.getItem(COLOUR_LIBRARY_KEY)||"[]",
-   suggestedOutfits:localStorage.getItem(SUGGESTED_OUTFITS_KEY)||"[]"
+   customColours:localStorage.getItem(COLOUR_LIBRARY_KEY)||"[]"
   }};
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -187,7 +186,7 @@ async function restoreWardrobeBackup(file){
   }
   for(const item of payload.items)await save(item);
   const d=payload.localData||{};
-  const keys={wearHistory:HISTORY_KEY,favouriteOutfits:FAVOURITES_KEY,wishlist:WISHLIST_KEY,capsule:CAPSULE_KEY,holidayPlans:HOLIDAY_KEY,styleProfile:STYLE_PROFILE_KEY,plannedOutfits:PLANNED_OUTFITS_KEY,customColours:COLOUR_LIBRARY_KEY,suggestedOutfits:SUGGESTED_OUTFITS_KEY};
+  const keys={wearHistory:HISTORY_KEY,favouriteOutfits:FAVOURITES_KEY,wishlist:WISHLIST_KEY,capsule:CAPSULE_KEY,holidayPlans:HOLIDAY_KEY,styleProfile:STYLE_PROFILE_KEY,plannedOutfits:PLANNED_OUTFITS_KEY,customColours:COLOUR_LIBRARY_KEY};
   for(const [field,key] of Object.entries(keys)){
    if(typeof d[field]==="string")localStorage.setItem(key,d[field]);
   }
@@ -277,13 +276,6 @@ function renderWardrobeGaps(){
 const HISTORY_KEY="my-wardrobe-wear-history-v1";
 const FAVOURITES_KEY="my-wardrobe-favourite-outfits-v1";
 const PLANNED_OUTFITS_KEY="my-wardrobe-planned-outfits-v1";
-const SUGGESTED_OUTFITS_KEY="my-wardrobe-suggested-outfits-v1";
-function readSuggestedOutfits(){try{return JSON.parse(localStorage.getItem(SUGGESTED_OUTFITS_KEY)||"[]")}catch(e){return []}}
-function outfitSignature(ids){return [...new Set(ids||[])].filter(Boolean).sort().join("|")}
-function wasSuggested(ids){const sig=outfitSignature(ids);return !!sig&&readSuggestedOutfits().some(x=>x.signature===sig)}
-function rememberSuggestedOutfit(ids,details={}){const signature=outfitSignature(ids);if(!signature)return false;const list=readSuggestedOutfits();if(list.some(x=>x.signature===signature))return true;list.unshift({id:"suggested-"+Date.now(),signature,itemIds:[...new Set(ids)],title:details.title||"Outfit suggestion",style:details.style||"",occasion:details.occasion||"",suggestedAt:Date.now()});try{localStorage.setItem(SUGGESTED_OUTFITS_KEY,JSON.stringify(list.slice(0,500)));return true}catch(e){return false}}
-function updateOutfitMemorySummary(){const target=$("outfitMemorySummary");if(!target)return;const remembered=readSuggestedOutfits();target.innerHTML=`<div class="stats"><div class="stat"><strong>${remembered.length}</strong><span>COMBINATIONS REMEMBERED</span></div><div class="stat"><strong>${readFavourites().length}</strong><span>FAVOURITES SAVED</span></div></div><p class="muted">Suggestion memory is stored on this device and included in your wardrobe backup.</p>`}
-function clearSuggestedOutfits(){if(!confirm("Clear the outfit suggestion memory? Previously suggested combinations may appear again."))return;try{localStorage.removeItem(SUGGESTED_OUTFITS_KEY);render();}catch(e){alert("Could not clear outfit memory in this browser.")}}
 function readPlannedOutfits(){try{return JSON.parse(localStorage.getItem(PLANNED_OUTFITS_KEY)||"[]")}catch(e){return []}}
 function writePlannedOutfits(list){try{localStorage.setItem(PLANNED_OUTFITS_KEY,JSON.stringify(list));return true}catch(e){alert("Your outfit plan could not be saved in this browser.");return false}}
 function savePlannedOutfit(date,ids,title,occasion){
@@ -583,12 +575,12 @@ if(page==="stylist"){
  const bottoms=["Jeans","Track pants","Leggings","Trousers","Shorts"];
  const profile=readStyleProfile();
  const savedStyle=profile.preferredStyles||"Comfortable";
- c.innerHTML=`<section class="panel"><h2>Your personal stylist</h2><p class="muted">Create outfits from your own wardrobe. Your stylist checks colour harmony, patterns, saved preferences and the occasion.</p>
+ c.innerHTML=`<section class="panel"><h2>Your personal stylist</h2><p class="muted">Create outfits from your own wardrobe. Your stylist checks colour harmony, clothing style, patterns, saved preferences and previous suggestions. Accessories are optional, never forced.</p>
  <label>What would you like to wear?</label><select id="bottom"><option value="any">Surprise me</option>${bottoms.map(v=>`<option>${v}</option>`).join("")}</select>
  <label>Occasion</label><select id="occasion"><option>Everyday casual</option><option>Shopping or errands</option><option>Going out</option><option>Work</option><option>Relaxing at home</option></select>
  <label>Styling direction</label><select id="style">${["Comfortable","Smart casual","Relaxed","Dressy","Sporty","Classic"].map(v=>`<option ${v===savedStyle?"selected":""}>${v}</option>`).join("")}</select>
  <label>Weather</label><select id="weather"><option value="any">No weather preference</option><option value="warm">Warm / sunny</option><option value="mild">Mild / changeable</option><option value="cold">Cold</option><option value="wet">Rainy / wet</option></select>
- <div class="note">Your saved colour preferences and colours to avoid are applied automatically.</div><div class="actions"><button class="btn" id="make">Create my outfit</button></div><div id="result"></div></section><section class="panel" id="inspirationStudio"><div class="eyebrow">OUTFIT INSPIRATION STUDIO</div><h2>Mix, match and create your look</h2><p class="muted">Build an outfit from your actual wardrobe, start with a favourite piece, or ask for fresh combinations.</p>
+ <div class="note">Your saved colour preferences and colours to avoid are applied automatically. Outfits with unknown colours or incompatible styles are rejected. Accessories are never added automatically.</div><div class="actions"><button class="btn secondary small" id="clearOutfitMemory" type="button">Clear suggested outfit memory</button></div><div class="actions"><button class="btn" id="make">Create my outfit</button></div><div id="result"></div></section><section class="panel" id="inspirationStudio"><div class="eyebrow">OUTFIT INSPIRATION STUDIO</div><h2>Mix, match and create your look</h2><p class="muted">Build an outfit from your actual wardrobe, start with a favourite piece, or ask for fresh combinations.</p>
  <div class="actions"><button class="btn" id="studioSurprise">Surprise me</button><button class="btn secondary" id="studioThree">Give me 3 ideas</button></div>
  <label for="studioAnchor">Start with one item (optional)</label><select id="studioAnchor"><option value="">No starting item</option>${items.map(x=>`<option value="${safe(x.id)}">${safe(x.name)} · ${safe(x.category)}</option>`).join("")}</select>
  <div id="studioIdeas"></div>
@@ -597,7 +589,7 @@ if(page==="stylist"){
  <div id="studioSelectors"></div><div id="studioPreview"></div>
  <div class="actions"><button class="btn secondary" id="studioClear">Clear selections</button><button class="btn" id="studioSave">♡ Save favourite</button></div>
  <div class="actions"><input id="studioPlanDate" type="date" aria-label="Date to plan outfit" style="max-width:170px"><button class="btn secondary" id="studioPlan">Add to calendar</button><button class="btn secondary" id="studioWorn">I've worn this</button></div>
- </section><section class="panel"><h2>Your wardrobe assistant</h2><p class="muted">A quick overview of what you've worn, what's coming up and which pieces deserve another outing.</p><div id="assistantUpcoming"></div><div id="assistantRecent"></div><div id="assistantUnworn"></div></section><section class="panel"><h2>Outfit memory</h2><p class="muted">My Wardrobe remembers combinations it has suggested, so it can avoid showing you the same complete outfit again.</p><div id="outfitMemorySummary"></div><div class="actions"><button class="btn secondary small" onclick="clearSuggestedOutfits()">Clear suggestion memory</button></div></section><section class="panel"><h2>Favourite outfits</h2><p class="muted">Keep combinations you love so you can wear them again.</p><div id="savedOutfits"></div></section>`;
+ </section><section class="panel"><h2>Your wardrobe assistant</h2><p class="muted">A quick overview of what you've worn, what's coming up and which pieces deserve another outing.</p><div id="assistantUpcoming"></div><div id="assistantRecent"></div><div id="assistantUnworn"></div></section><section class="panel"><h2>Favourite outfits</h2><p class="muted">Keep combinations you love so you can wear them again.</p><div id="savedOutfits"></div></section>`;
  const studioRoles=[
   {key:"top",label:"Top",cats:["Tops","Jumpers"]},
   {key:"bottom",label:"Bottom",cats:["Jeans","Track pants","Leggings","Trousers","Shorts"]},
@@ -608,6 +600,14 @@ if(page==="stylist"){
  ];
  let studioSelection={top:"",bottom:"",dress:"",layer:"",shoes:"",extra:""};
  let studioIdeas=[];
+ const OUTFIT_MEMORY_KEY="my-wardrobe-outfit-memory-v2";
+ const readOutfitMemory=()=>{try{return JSON.parse(localStorage.getItem(OUTFIT_MEMORY_KEY)||"[]")}catch(e){return []}};
+ const outfitSignature=ids=>[...new Set(ids)].sort().join("|");
+ const hasSuggested=ids=>readOutfitMemory().some(x=>x.signature===outfitSignature(ids));
+ const rememberSuggested=(ids,source)=>{const sig=outfitSignature(ids);if(!sig)return;const memory=readOutfitMemory().filter(x=>x.signature!==sig);memory.unshift({signature:sig,ids:[...new Set(ids)],source,at:Date.now()});try{localStorage.setItem(OUTFIT_MEMORY_KEY,JSON.stringify(memory.slice(0,500)))}catch(e){console.warn("Could not save outfit memory",e)}};
+ const outfitStyleFamily=x=>{const t=((x.name||"")+" "+(x.brand||"")).toLowerCase(),c=x.category;if(/football|newcastle|nike|adidas|puma|sports|track|gym|running|training|hoodie/.test(t)||c==="Track pants")return "sporty";if(/blazer|tailor|formal|smart|dress shoe|heels|loafer/.test(t)||c==="Dresses")return "smart";return "casual"};
+ const styleCompatible=(a,b)=>{const x=outfitStyleFamily(a),y=outfitStyleFamily(b);return x===y||x==="casual"||y==="casual"};
+ const outfitPasses=(chosen)=>{if(!chosen.length)return false;if(chosen.some(x=>!studioFamily(studioColour(x))))return false;for(let i=0;i<chosen.length;i++)for(let j=i+1;j<chosen.length;j++){const a=studioFamily(studioColour(chosen[i])),b=studioFamily(studioColour(chosen[j]));if(studioHarmony(studioColour(chosen[i]),studioColour(chosen[j]))<0)return false;if(!styleCompatible(chosen[i],chosen[j]))return false;}const patterns=chosen.filter(x=>x.pattern&&!/plain/i.test(x.pattern));return patterns.length<=1};
  const studioItem=id=>items.find(x=>x.id===id);
  const studioIds=()=>studioRoles.map(r=>studioSelection[r.key]).filter(Boolean);
  const studioColour=x=>[x?.colour,x?.secondaryColour].filter(Boolean).join(" ").toLowerCase();
@@ -616,7 +616,7 @@ if(page==="stylist"){
   if(/black|charcoal/.test(v))return"black";if(/white|ivory/.test(v))return"white";if(/cream|beige|taupe|stone|sand/.test(v))return"neutral";if(/grey|gray|silver/.test(v))return"grey";if(/navy|blue|denim|teal/.test(v))return"blue";if(/pink|rose|blush|coral/.test(v))return"pink";if(/red|burgundy|wine/.test(v))return"red";if(/orange|rust|terracotta/.test(v))return"orange";if(/yellow|mustard|gold/.test(v))return"yellow";if(/green|olive|khaki|sage/.test(v))return"green";if(/purple|lilac|lavender|plum/.test(v))return"purple";if(/brown|tan|camel|chocolate/.test(v))return"brown";return"unknown";
  };
  const studioNeutral=f=>["black","white","neutral","grey","brown"].includes(f);
- const studioHarmony=(a,b)=>{const fa=studioFamily(a),fb=studioFamily(b);if(fa==="unknown"||fb==="unknown"||fa===fb||studioNeutral(fa)||studioNeutral(fb))return 2;if([["blue","orange"],["pink","green"],["red","green"],["purple","yellow"]].some(p=>p.includes(fa)&&p.includes(fb)))return 1;if(["blue","pink","purple","red"].includes(fa)&&["blue","pink","purple","red"].includes(fb))return 1.5;return 0};
+ const studioHarmony=(a,b)=>{const fa=studioFamily(a),fb=studioFamily(b);if(fa==="unknown"||fb==="unknown")return -99;if(fa===fb||studioNeutral(fa)||studioNeutral(fb))return 2;if([["blue","orange"],["pink","green"],["red","green"],["purple","yellow"]].some(p=>p.includes(fa)&&p.includes(fb)))return 1;if(["blue","pink","purple","red"].includes(fa)&&["blue","pink","purple","red"].includes(fb))return 1.5;return 0};
  const studioRenderSelectors=()=>{
   $("studioSelectors").innerHTML=studioRoles.map(r=>{const options=items.filter(x=>r.cats.includes(x.category));return `<label for="studio-${r.key}">${r.label}</label><select id="studio-${r.key}"><option value="">No ${r.label.toLowerCase()}</option>${options.map(x=>`<option value="${safe(x.id)}" ${studioSelection[r.key]===x.id?"selected":""}>${safe(x.name)} · ${safe(x.colour||x.category)}</option>`).join("")}</select>`}).join("");
   studioRoles.forEach(r=>{$("studio-"+r.key).onchange=e=>{studioSelection[r.key]=e.target.value;if(r.key==="dress"&&e.target.value){studioSelection.top="";studioSelection.bottom=""}if((r.key==="top"||r.key==="bottom")&&e.target.value)studioSelection.dress="";studioRenderSelectors();studioRenderPreview()}});
@@ -630,9 +630,9 @@ if(page==="stylist"){
  };
  const studioSet=ids=>{studioSelection={top:"",bottom:"",dress:"",layer:"",shoes:"",extra:""};ids.forEach(id=>{const x=studioItem(id);if(!x)return;const role=studioRoles.find(r=>r.cats.includes(x.category));if(role)studioSelection[role.key]=x.id});if(studioSelection.dress){studioSelection.top="";studioSelection.bottom=""}studioRenderSelectors();studioRenderPreview()};
  const studioMakeIdeas=(count,anchorId="")=>{
-  const anchor=studioItem(anchorId),recentIds=new Set(readHistory().slice(0,5).flatMap(h=>h.itemIds||[]));
+  const anchor=studioItem(anchorId),recentIds=new Set(readHistory().slice(0,5).flatMap(h=>h.itemIds||[])),memory=readOutfitMemory();
   const profile=readStyleProfile(),avoid=(profile.avoidColours||"").toLowerCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean),liked=(profile.preferredColours||"").toLowerCase().split(/[,;]+/).map(x=>x.trim()).filter(Boolean);
-  const usedAcrossIdeas=new Set(),seenOutfits=new Set(readSuggestedOutfits().map(x=>x.signature));
+  const usedAcrossIdeas=new Set(),seenOutfits=new Set();
   const pick=(list,chosen,ideaIndex)=>{
    let pool=list.filter(x=>!chosen.some(y=>y.id===x.id));if(!pool.length)return null;
    const safePool=pool.filter(x=>!avoid.some(t=>studioColour(x).includes(t)));if(safePool.length)pool=safePool;
@@ -649,17 +649,17 @@ if(page==="stylist"){
    if(hasDress){if(!anchor||anchor.category!=="Dresses")add("dress",items.filter(x=>x.category==="Dresses"))}
    else{add("bottom",items.filter(x=>["Jeans","Track pants","Leggings","Trousers","Shorts"].includes(x.category)));add("top",items.filter(x=>["Tops","Jumpers"].includes(x.category)))}
    add("shoes",items.filter(x=>x.category==="Shoes"));
-   if(n%2===0)add("layer",items.filter(x=>x.category==="Coats & jackets"));
-   add("extra",items.filter(x=>["Bags","Accessories"].includes(x.category)));
-   const signature=chosen.map(x=>x.id).sort().join("|");
-   if(chosen.length&&!seenOutfits.has(signature)){seenOutfits.add(signature);const idea={ids:chosen.map(x=>x.id),title:"Look "+(results.length+1)};if(rememberSuggestedOutfit(idea.ids,{title:idea.title,occasion:"Outfit inspiration",style:profile.preferredStyles||""}))results.push(idea);}
+   if(n%2===0&&["cold","wet"].includes($("weather").value))add("layer",items.filter(x=>x.category==="Coats & jackets"));
+   const ids=chosen.map(x=>x.id),signature=outfitSignature(ids);
+   if(chosen.length>=3&&outfitPasses(chosen)&&!seenOutfits.has(signature)&&!memory.some(x=>x.signature===signature)){seenOutfits.add(signature);rememberSuggested(ids,"inspiration");results.push({ids,title:"Look "+(results.length+1)});}
   }
-  studioIdeas=results;updateOutfitMemorySummary();
+  studioIdeas=results;
   const shortage=results.length<count?`<p class="muted">I could make ${results.length} genuinely different ${results.length===1?"look":"looks"} with the items currently in this wardrobe. Add more tops, bottoms, shoes or layers for more variety.</p>`:"";
-  $("studioIdeas").innerHTML=results.length?`<h3 style="font:18px Georgia,serif;margin:14px 0 8px">${anchor?"Looks built around "+safe(anchor.name):"Fresh outfit inspiration"}</h3>${results.map((idea,i)=>{const chosen=idea.ids.map(studioItem).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${idea.title}</strong><div class="grid" style="margin-top:8px">${chosen.map(x=>`<article class="item" style="min-width:0"><img src="${x.photo}" alt="${safe(x.name)}" loading="lazy"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)} · ${safe(x.colour||"")}</small></div></article>`).join("")}</div><div class="actions"><button class="btn secondary small" data-studio-try="${i}">Try this look</button><button class="btn secondary small" data-studio-fav="${i}">♡ Save</button></div></div>`}).join("")}${shortage}`:`<div class="empty">I have already suggested all the combinations I could make from these pieces. Add more wardrobe items or clear Outfit Memory to start the suggestions again.</div>`;
+  $("studioIdeas").innerHTML=results.length?`<h3 style="font:18px Georgia,serif;margin:14px 0 8px">${anchor?"Looks built around "+safe(anchor.name):"Fresh outfit inspiration"}</h3>${results.map((idea,i)=>{const chosen=idea.ids.map(studioItem).filter(Boolean);return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>${idea.title}</strong><div class="grid" style="margin-top:8px">${chosen.map(x=>`<article class="item" style="min-width:0"><img src="${x.photo}" alt="${safe(x.name)}" loading="lazy"><div class="item-info"><strong>${safe(x.name)}</strong><small>${safe(x.category)} · ${safe(x.colour||"")}</small></div></article>`).join("")}</div><div class="actions"><button class="btn secondary small" data-studio-try="${i}">Try this look</button><button class="btn secondary small" data-studio-fav="${i}">♡ Save</button></div></div>`}).join("")}${shortage}`:`<div class="empty">Add more wardrobe pieces to create outfit inspiration.</div>`;
   document.querySelectorAll("[data-studio-try]").forEach(btn=>btn.onclick=()=>studioSet(studioIdeas[Number(btn.dataset.studioTry)].ids));
   document.querySelectorAll("[data-studio-fav]").forEach(btn=>btn.onclick=()=>{const idea=studioIdeas[Number(btn.dataset.studioFav)];saveFavouriteOutfit(idea.ids,{title:idea.title,occasion:"Outfit inspiration",style:profile.preferredStyles||""})});
  };
+ $("clearOutfitMemory").onclick=()=>{if(confirm("Clear the list of previously suggested outfits?")){localStorage.removeItem(OUTFIT_MEMORY_KEY);alert("Suggested outfit memory cleared.")}};
  $("studioSurprise").onclick=()=>studioMakeIdeas(1,$("studioAnchor").value);
  $("studioThree").onclick=()=>studioMakeIdeas(3,$("studioAnchor").value);
  $("studioClear").onclick=()=>{studioSelection={top:"",bottom:"",dress:"",layer:"",shoes:"",extra:""};studioRenderSelectors();studioRenderPreview()};
@@ -709,7 +709,8 @@ if(page==="stylist"){
   const isNeutral=f=>["black","white","neutral","grey","brown"].includes(f);
   const harmony=(a,b)=>{
    const fa=colourFamily(a),fb=colourFamily(b);
-   if(fa==="unknown"||fb==="unknown"||fa===fb)return 3;
+   if(fa==="unknown"||fb==="unknown")return -99;
+   if(fa===fb)return 3;
    if(isNeutral(fa)||isNeutral(fb))return 3;
    const pairs=[["blue","orange"],["pink","green"],["red","green"],["purple","yellow"]];
    if(pairs.some(pair=>pair.includes(fa)&&pair.includes(fb)))return 1.5;
@@ -775,8 +776,7 @@ if(page==="stylist"){
    const layer=choose(items.filter(x=>x.category==="Coats & jackets"||x.category==="Jumpers"),chosen);
    if(layer)chosen.push(layer);
   }
-  const accessory=choose(items.filter(x=>["Accessories","Bags"].includes(x.category)),chosen);
-  if(accessory)chosen.push(accessory);
+
   const palette=chosen.flatMap(colours).filter(Boolean);
   const families=[...new Set(palette.map(colourFamily))].filter(x=>x!=="unknown");
   const patternCount=chosen.filter(x=>x.pattern&&!/plain/i.test(x.pattern)).length;
@@ -793,12 +793,13 @@ if(page==="stylist"){
   const profileNote=profile.fitPreference&&profile.fitPreference!=="No preference"?"Your fit preference is "+profile.fitPreference.toLowerCase()+"; check the item descriptions for fit details.":"";
   const avoidNote=avoidedUsed?"One of your avoid-colours is still present because there were no suitable alternatives in that category.":"";
   const ids=chosen.map(x=>x.id);
-  const repeated=chosen.length&&wasSuggested(ids);
-  if(chosen.length&&!repeated){rememberSuggestedOutfit(ids,{title:"Outfit suggestion",occasion,style});updateOutfitMemorySummary();}
-  $("result").innerHTML=chosen.length&&!repeated?`<h2 style="margin-top:20px">Your coordinated outfit</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Why these pieces work</strong><br>${safe(note)} ${safe(weatherNote)} ${safe(profileNote)} ${safe(avoidNote)}<br><span style="color:#817b71">${safe(occasion)} · ${safe(style)} · ${safe(weather==="any"?"Weather not specified":weather)}</span></div>${missing.length?`<p class="muted">For more complete outfits, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick='logOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>I've worn this outfit</button><button class="btn secondary" onclick='saveFavouriteOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>♡ Save favourite</button></div>`:`<div class="empty" style="margin-top:15px">${repeated?"That combination has already been suggested. Try Surprise me or Give me 3 ideas for a fresh combination.":"Add a bottom or dress, a top and shoes to create a complete outfit."}</div>`;
+  const memory=readOutfitMemory();
+  const signature=outfitSignature(ids);
+  const valid=chosen.length>=3&&outfitPasses(chosen)&&!memory.some(x=>x.signature===signature);
+  if(valid)rememberSuggested(ids,"personal-stylist");
+  $("result").innerHTML=valid?`<h2 style="margin-top:20px">Your coordinated outfit</h2><div class="outfit">${chosen.map(tile).join("")}</div><div class="note"><strong>Why these pieces work</strong><br>${safe(note)} ${safe(weatherNote)} ${safe(profileNote)} ${safe(avoidNote)}<br><span style="color:#817b71">${safe(occasion)} · ${safe(style)} · ${safe(weather==="any"?"Weather not specified":weather)}</span></div>${missing.length?`<p class="muted">For more complete outfits, add ${safe(missing.join(" and "))} to your wardrobe.</p>`:""}<div class="actions"><button class="btn" onclick='logOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>I've worn this outfit</button><button class="btn secondary" onclick='saveFavouriteOutfit(${JSON.stringify(ids)},{occasion:${JSON.stringify(occasion)},style:${JSON.stringify(style)},title:"Outfit suggestion"})'>♡ Save favourite</button></div>`:`<div class="empty" style="margin-top:15px">Add a bottom or dress, a top and shoes to create a complete outfit.</div>`;
  };
  renderSavedOutfits();
- const memoryTarget=$("outfitMemorySummary");if(memoryTarget){const remembered=readSuggestedOutfits();memoryTarget.innerHTML=`<div class="stats"><div class="stat"><strong>${remembered.length}</strong><span>COMBINATIONS REMEMBERED</span></div><div class="stat"><strong>${readFavourites().length}</strong><span>FAVOURITES SAVED</span></div></div><p class="muted">Suggestion memory is stored on this device and included in your wardrobe backup.</p>`;}
 }
 
 if(page==="wishlist"){
